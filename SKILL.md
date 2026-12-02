@@ -31,9 +31,7 @@ Choose the relevant GIMP operation below.
 | PDB Recipes: Colors and Filters | Open when automating color adjustments or filters with Procedure Browser-verified PDB names. | [PDB Recipes: Colors and Filters](references/pdb-recipes-color-filters.md) |
 | PDB Recipes: File I/O and Batch | Open when converting an image to JPEG with the bundled script, automating file save or export, flattening before export, or running headless batch processing. | [PDB Recipes: File I/O and Batch](references/pdb-recipes-io-batch.md) |
 
-# Language Translations
-
-[Reference Language Selection](references/languages.md)
+Open the [reference index](references/INDEX.md) or [topic catalog](references/topics.json) when selecting a GIMP subject.
 
 # Context For Open Source
 
