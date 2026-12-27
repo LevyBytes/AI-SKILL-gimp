@@ -1,12 +1,24 @@
 # GIMP Agent Skill
 
-![GIMP agent skill: Layers + Selections, Colors + Filters, Script-Fu + Python-Fu](.github/readme-banner.png)
+![GIMP agent skill: Layers + Selections, Colors + Filters, Script-Fu + Python-Fu](.github/readme-banner.svg)
 
 Gives Claude Code, Codex and other coding agents GIMP 3.2 references for image editing and automation: layers, selections, masks, paths, colors and filters, plus Script-Fu, Python-Fu and the Procedural Database (PDB), so they can find the right menu, tool or procedure name before they explain an edit or write a plug-in.
 
 **Status: early draft.** The reference pages and one JPEG conversion script are in place; assets, more scripts and evaluations will be added over time.
 
 ## Install
+
+### Quick install
+
+This needs [Node.js](https://nodejs.org/en/download) 22.20 or newer and [Git](https://git-scm.com/downloads), and uses the open source [skills CLI](https://github.com/vercel-labs/skills):
+
+```sh
+npx skills add LevyBytes/AI-SKILL-gimp
+```
+
+It asks which of your agents should get the skill, and whether to install it for the current project or your whole account. The CLI sends anonymous usage data to [skills.sh](https://www.skills.sh/), such as the repository, the skill and the agents you chose, and asks it for the skill's security audit results. Setting `DISABLE_TELEMETRY=1` turns off both.
+
+### One copy for every agent
 
 These commands make a skills folder, copy this skill into it, and link it into the folders Claude Code and Codex load skills from. Linking saves storage space: every agent and project uses the one copy in the skills folder instead of keeping a duplicate of its own, and an update to that copy reaches all of them. The example keeps the skills folder at `D:\dev\SKILLS` on Windows and `~/dev/SKILLS` on Linux, and names it with an environment variable, `DEVSKILLS`; any folder works. Copying the repository needs [Git](https://git-scm.com/downloads).
 
@@ -195,6 +207,24 @@ ln -s "$DEVSKILLS/gimp" ~/.agents/skills/gimp
 ```
 
 </details>
+
+## Supported agents
+
+This is a standard [Agent Skills](https://agentskills.io/) folder. The shared copy above is linked into both folders in this table, so every agent listed can find it.
+
+| Agent | Loads the skill from | Name for `npx skills add --agent` |
+| --- | --- | --- |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills` | `claude-code` |
+| [Codex](https://developers.openai.com/codex/skills) | `~/.agents/skills` | `codex` |
+| [Google Antigravity](https://antigravity.google/docs/skills) app and CLI | `~/.agents/skills` | `antigravity-cli` |
+| [GitHub Copilot](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills) | `~/.agents/skills` | `github-copilot` |
+| [Cursor](https://cursor.com/docs/skills) | `~/.agents/skills` | `cursor` |
+| [Pi](https://pi.dev/docs/latest/skills) | `~/.agents/skills` | `pi` |
+| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/HEAD/packages/skill/skill-filesystem/README.md) | `~/.agents/skills` | none of its own; installing for `codex` fills the folder it reads |
+
+The standalone Antigravity IDE is not in the table, because the shared copy does not reach it: it loads skills for your whole account from `~/.gemini/config/skills`. To install it there, add `--agent antigravity --global` to the quick install command.
+
+The skill is used with Claude Code and Codex. For the other agents, the folder comes from each agent's own documentation, and the skill has not been tried in them yet.
 
 ## Use
 
