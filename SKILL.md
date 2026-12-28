@@ -1,10 +1,10 @@
 ---
 name: gimp
 description: "Use for GIMP 3.2 raster editing and generation; layers, blend modes, masks, channels, selections and Bezier paths; tools, filters, colors, levels, curves and ICC profiles; XCF, PNG and JPEG import/export; or Script-Fu, Python-Fu, Script-Fu Console and PDB automation, including GIMP MCP and headless/batch runs. Also use for .xcf files, gimp-* procedures, script-fu-register, gi.repository.Gimp and GObject-Introspection plug-ins without an explicit GIMP mention."
-license: Apache-2.0
+license: MIT OR Apache-2.0
 compatibility: "GIMP 3.2 with its Python 3 plug-ins (gimp-console-3.2), and Python 3.8 or later to launch scripts/convert_to_jpeg.py."
 metadata:
-  last-updated: "2026-10-22"
+  last-updated: "2026-12-28"
 ---
 
 # Context Router
