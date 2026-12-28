@@ -2,242 +2,13 @@
 
 ![GIMP agent skill: Layers + Selections, Colors + Filters, Script-Fu + Python-Fu](.github/readme-banner.svg)
 
-Gives Claude Code, Codex and other coding agents GIMP 3.2 references for image editing and automation: layers, selections, masks, paths, colors and filters, plus Script-Fu, Python-Fu and the Procedural Database (PDB), so they can find the right menu, tool or procedure name before they explain an edit or write a plug-in.
+GIMP 3.2 image editing and scripting documentation, structured as 17 reference pages for AI coding agents. Scripts will be added as they are developed or contributed.
 
-**Status: early draft.** The reference pages and one JPEG conversion script are in place; assets, more scripts and evaluations will be added over time.
+## Scope
 
-## Install
+This skill covers layers, selections, masks, channels, paths, tools, colors, filters and file formats in GIMP 3.2. It also covers Script-Fu, Python-Fu, the Procedural Database (PDB) and headless batch runs.
 
-### Quick install
-
-This needs [Node.js](https://nodejs.org/en/download) 22.20 or newer and [Git](https://git-scm.com/downloads), and uses the open source [skills CLI](https://github.com/vercel-labs/skills):
-
-```sh
-npx skills add LevyBytes/AI-SKILL-gimp
-```
-
-It asks which of your agents should get the skill, and whether to install it for the current project or your whole account. The CLI sends anonymous usage data to [skills.sh](https://www.skills.sh/), such as the repository, the skill and the agents you chose, and asks it for the skill's security audit results. Setting `DISABLE_TELEMETRY=1` turns off both.
-
-### One copy for every agent
-
-These commands make a skills folder, copy this skill into it, and link it into the folders Claude Code and Codex load skills from. Linking saves storage space: every agent and project uses the one copy in the skills folder instead of keeping a duplicate of its own, and an update to that copy reaches all of them. The example keeps the skills folder at `D:\dev\SKILLS` on Windows and `~/dev/SKILLS` on Linux, and names it with an environment variable, `DEVSKILLS`; any folder works. Copying the repository needs [Git](https://git-scm.com/downloads).
-
-<details>
-<summary>Windows directions - expand for commands</summary>
-
-These commands run in PowerShell.
-
-[`install_skill.py`](https://github.com/LevyBytes/AI-skill-drafting/blob/HEAD/scripts/install_skill.py), from the skill-drafting skill, does every step in this section in one run. It needs Python 3.12 or newer and Git. It prints each step as it goes; without `--apply` it prints the plan and changes nothing.
-
-This downloads `install_skill.py` into the current folder:
-
-```powershell
-Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/LevyBytes/AI-skill-drafting/HEAD/scripts/install_skill.py" -OutFile install_skill.py
-```
-
-This installs the skill: it saves `DEVSKILLS` as `D:\dev\SKILLS` for your Windows account when it is not saved yet, makes the folders, copies the repository into `SKILLS\gimp` and links it into `~/.claude/skills` and `~/.agents/skills`. Open a new terminal afterwards so it has `DEVSKILLS`:
-
-```powershell
-python install_skill.py --repository https://github.com/LevyBytes/AI-SKILL-gimp --skills-root "D:\dev\SKILLS" --apply
-```
-
-To run each step yourself instead:
-
-This saves `DEVSKILLS` for your Windows account, so every terminal opened from now on has it:
-
-```powershell
-setx DEVSKILLS "D:\dev\SKILLS"
-```
-
-This sets `DEVSKILLS` in the current terminal too, since `setx` reaches only terminals opened afterwards:
-
-```powershell
-$env:DEVSKILLS = "D:\dev\SKILLS"
-```
-
-This makes the `dev` folder on drive D:, and changes nothing if it already exists:
-
-```powershell
-New-Item -ItemType Directory -Force -Path "D:\dev"
-```
-
-This makes the `SKILLS` folder inside `dev`, at the path `DEVSKILLS` holds:
-
-```powershell
-New-Item -ItemType Directory -Force -Path $env:DEVSKILLS
-```
-
-This copies the skill's repository into a folder of the skill's own name, `gimp`, without the repository's `AI-SKILL-` prefix:
-
-```powershell
-git clone https://github.com/LevyBytes/AI-SKILL-gimp "$env:DEVSKILLS\gimp"
-```
-
-Linking takes four commands, which make the agents' skills folders and link the skill into them. [`link_skills.py`](https://github.com/LevyBytes/AI-skill-drafting/blob/HEAD/scripts/link_skills.py), from the skill-drafting skill, does all four in one run, and these two commands use it instead.
-
-This copies the skill-drafting skill, which holds the script, into `SKILLS` the same way:
-
-```powershell
-git clone https://github.com/LevyBytes/AI-skill-drafting "$env:DEVSKILLS\skill-drafting"
-```
-
-This links the skill into `~/.claude/skills` and `~/.agents/skills`, making either folder when it is missing. The script reads the skills folder from `DEVSKILLS`, needs Python 3.12 or newer, and links every skill in `SKILLS` when `--skill` is left out:
-
-```powershell
-python "$env:DEVSKILLS\skill-drafting\scripts\link_skills.py" --skill gimp --apply
-```
-
-Without the script, these four commands do the same by hand:
-
-This makes Claude Code's personal skills folder, `~/.claude/skills`, and changes nothing if it already exists:
-
-```powershell
-New-Item -ItemType Directory -Force -Path "$HOME\.claude\skills"
-```
-
-This links the skill into it as a directory junction, a Windows folder link that needs no administrator rights, so Claude Code loads the copy in `SKILLS`:
-
-```powershell
-New-Item -ItemType Junction -Path "$HOME\.claude\skills\gimp" -Target "$env:DEVSKILLS\gimp"
-```
-
-This makes Codex's personal skills folder, `~/.agents/skills`, and changes nothing if it already exists:
-
-```powershell
-New-Item -ItemType Directory -Force -Path "$HOME\.agents\skills"
-```
-
-This links the skill into it the same way, so Codex loads the same copy:
-
-```powershell
-New-Item -ItemType Junction -Path "$HOME\.agents\skills\gimp" -Target "$env:DEVSKILLS\gimp"
-```
-
-</details>
-
-<details>
-<summary>Linux directions - expand for commands</summary>
-
-These commands run in bash.
-
-[`install_skill.py`](https://github.com/LevyBytes/AI-skill-drafting/blob/HEAD/scripts/install_skill.py), from the skill-drafting skill, does every step in this section in one run. It needs Python 3.12 or newer and Git. It prints each step as it goes; without `--apply` it prints the plan and changes nothing.
-
-This downloads `install_skill.py` into the current folder:
-
-```sh
-curl -fsSLO https://raw.githubusercontent.com/LevyBytes/AI-skill-drafting/HEAD/scripts/install_skill.py
-```
-
-This installs the skill: it saves `DEVSKILLS` as `~/dev/SKILLS` in your shell's startup file when it is not saved yet, makes the folders, copies the repository into `SKILLS/gimp` and links it into `~/.claude/skills` and `~/.agents/skills`. Open a new terminal afterwards so it has `DEVSKILLS`:
-
-```sh
-python3 install_skill.py --repository https://github.com/LevyBytes/AI-SKILL-gimp --skills-root ~/dev/SKILLS --apply
-```
-
-To run each step yourself instead:
-
-This saves `DEVSKILLS` in `~/.bashrc`, so every terminal opened from now on has it:
-
-```sh
-echo 'export DEVSKILLS="$HOME/dev/SKILLS"' >> ~/.bashrc
-```
-
-This sets `DEVSKILLS` in the current terminal too, since bash reads `~/.bashrc` only when a terminal starts:
-
-```sh
-export DEVSKILLS="$HOME/dev/SKILLS"
-```
-
-This makes the `dev` folder in your home folder, and changes nothing if it already exists:
-
-```sh
-mkdir -p ~/dev
-```
-
-This makes the `SKILLS` folder inside `dev`, at the path `DEVSKILLS` holds:
-
-```sh
-mkdir -p "$DEVSKILLS"
-```
-
-This copies the skill's repository into a folder of the skill's own name, `gimp`, without the repository's `AI-SKILL-` prefix:
-
-```sh
-git clone https://github.com/LevyBytes/AI-SKILL-gimp "$DEVSKILLS/gimp"
-```
-
-Linking takes four commands, which make the agents' skills folders and link the skill into them. [`link_skills.py`](https://github.com/LevyBytes/AI-skill-drafting/blob/HEAD/scripts/link_skills.py), from the skill-drafting skill, does all four in one run, and these two commands use it instead.
-
-This copies the skill-drafting skill, which holds the script, into `SKILLS` the same way:
-
-```sh
-git clone https://github.com/LevyBytes/AI-skill-drafting "$DEVSKILLS/skill-drafting"
-```
-
-This links the skill into `~/.claude/skills` and `~/.agents/skills`, making either folder when it is missing. The script reads the skills folder from `DEVSKILLS`, needs Python 3.12 or newer, and links every skill in `SKILLS` when `--skill` is left out:
-
-```sh
-python3 "$DEVSKILLS/skill-drafting/scripts/link_skills.py" --skill gimp --apply
-```
-
-Without the script, these four commands do the same by hand:
-
-This makes Claude Code's personal skills folder, `~/.claude/skills`, and changes nothing if it already exists:
-
-```sh
-mkdir -p ~/.claude/skills
-```
-
-This links the skill into it as a symbolic link, so Claude Code loads the copy in `SKILLS`:
-
-```sh
-ln -s "$DEVSKILLS/gimp" ~/.claude/skills/gimp
-```
-
-This makes Codex's personal skills folder, `~/.agents/skills`, and changes nothing if it already exists:
-
-```sh
-mkdir -p ~/.agents/skills
-```
-
-This links the skill into it the same way, so Codex loads the same copy:
-
-```sh
-ln -s "$DEVSKILLS/gimp" ~/.agents/skills/gimp
-```
-
-</details>
-
-## Supported agents
-
-This is a standard [Agent Skills](https://agentskills.io/) folder. The shared copy above is linked into both folders in this table, so every agent listed can find it.
-
-| Agent | Loads the skill from | Name for `npx skills add --agent` |
-| --- | --- | --- |
-| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills` | `claude-code` |
-| [Codex](https://developers.openai.com/codex/skills) | `~/.agents/skills` | `codex` |
-| [Google Antigravity](https://antigravity.google/docs/skills) app and CLI | `~/.agents/skills` | `antigravity-cli` |
-| [GitHub Copilot](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills) | `~/.agents/skills` | `github-copilot` |
-| [Cursor](https://cursor.com/docs/skills) | `~/.agents/skills` | `cursor` |
-| [Pi](https://pi.dev/docs/latest/skills) | `~/.agents/skills` | `pi` |
-| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/HEAD/packages/skill/skill-filesystem/README.md) | `~/.agents/skills` | none of its own; installing for `codex` fills the folder it reads |
-
-The standalone Antigravity IDE is not in the table, because the shared copy does not reach it: it loads skills for your whole account from `~/.gemini/config/skills`. To install it there, add `--agent antigravity --global` to the quick install command.
-
-The skill is used with Claude Code and Codex. For the other agents, the folder comes from each agent's own documentation, and the skill has not been tried in them yet.
-
-## Use
-
-Ask your agent about GIMP as usual; it loads the skill when a task matches. You can also call it by name with `/gimp` in Claude Code or `$gimp` in Codex.
-
-- "How do I apply explicit curves to a drawable with `gimp-drawable-curves-explicit`?"
-- "How is a Python 3 plug-in registered with `Gimp.PlugIn` in GIMP 3?"
-- "When should I use `script-fu-register-filter` instead of the classic `script-fu-register`?"
-- "How do I run a Script-Fu command headless with `gimp-console-3.2`?"
-
-## What's inside
-
-Seventeen reference pages and one script.
+## Skill Contents
 
 | Area | Pages | Covers |
 | --- | ---: | --- |
@@ -247,24 +18,308 @@ Seventeen reference pages and one script.
 
 | Script | What it does |
 | --- | --- |
-| [`scripts/convert_to_jpeg.py`](scripts/convert_to_jpeg.py) | Converts one image to a new JPEG through a headless GIMP 3.2: flattens onto white, never modifies the source and refuses an existing destination. Needs GIMP 3.2 with `gimp-console-3.2` and Python 3.8 or later to launch it. |
+| [`scripts/convert_to_jpeg.py`](scripts/convert_to_jpeg.py) | Converts one image to a new JPEG through a headless GIMP 3.2: flattens onto white and keeps the source file as it is. Needs GIMP 3.2 with `gimp-console-3.2` and Python 3.8 or later to launch it. |
 
-Match examples to the installed GIMP version and its procedures. Running an edit or a script needs a GIMP installation or a separately configured integration such as an MCP server; the skill does not bundle one.
+Running an edit or a script needs a GIMP installation or a separately configured integration such as an MCP server.
 
-## When agents load this skill
+## Example Queries
 
-Use for GIMP 3.2 raster editing and generation; layers, blend modes, masks, channels, selections and Bezier paths; tools, filters, colors, levels, curves and ICC profiles; XCF, PNG and JPEG import/export; or Script-Fu, Python-Fu, Script-Fu Console and PDB automation, including GIMP MCP and headless/batch runs. Also use for .xcf files, gimp-* procedures, script-fu-register, gi.repository.Gimp and GObject-Introspection plug-ins without an explicit GIMP mention.
+- "How do I apply explicit curves to a drawable with `gimp-drawable-curves-explicit`?"
+- "How is a Python 3 plug-in registered with `Gimp.PlugIn` in GIMP 3?"
+- "When should I use `script-fu-register-filter` instead of the classic `script-fu-register`?"
+- "How do I run a Script-Fu command headless with `gimp-console-3.2`?"
 
-## The work behind the references
+The skill loads automatically when a request matches its scope. It can also be called by name: `/gimp` in Claude Code, `$gimp` in Codex.
 
-Manual and scripting material is reorganized around editing tasks and API use. Separate recipe references keep image/layer operations, selections, color processing and batch file handling together without burying their prerequisites in a single long document.
+## Installation
+
+### Installation with npx
+
+**Requirements:** [Node.js](https://nodejs.org/en/download) 22.20 or later, and [Git](https://git-scm.com/downloads).
+
+```sh
+npx skills add LevyBytes/AI-SKILL-gimp
+```
+
+The [skills CLI](https://github.com/vercel-labs/skills) prompts for the agents and for project or account installation. It sends anonymous usage data to [skills.sh](https://www.skills.sh/). Set `DISABLE_TELEMETRY=1` to disable this.
+
+### Shared Installation
+
+One copy of the skill is stored in a central folder and linked into each agent's skills folder, so all agents and projects use the same copy.
+
+Links also enable and disable skills on demand, so context is optimized for each task. Agents load the name and description of every linked skill into context; linking the skills a task needs keeps that context focused.
+
+- **Enable:** link the skill into an agent's skills folder. In Claude Code and Codex, a link in a project's `.claude/skills` or `.agents/skills` folder enables it for that project.
+- **Disable:** remove the link. The skill stays in the central folder, ready to be linked again.
+
+The examples use `D:\SKILLS` on Windows and `~/SKILLS` on Linux, stored in the environment variable `$env:SKILLS` (`$SKILLS` on Linux). Any folder and variable name can be used.
+
+A scripted installation is available from my [skill-drafting](https://github.com/LevyBytes/AI-skill-drafting) skill, which holds agent skills to a higher standard than the [Agent Skills specification](https://agentskills.io/specification) and links one copy to all your agents to save storage space and share improvements. One command saves the variable, creates the folders, clones the skill and links it into `~/.claude/skills` and `~/.agents/skills`. A second command links it for Google Antigravity. `--skills-root` sets the folder and `--variable` sets the variable name.
+
+<details>
+<summary>Windows directions - expand for commands</summary>
+
+#### Scripted Installation
+
+**Requirements:** Python 3.12 or later, and Git.
+
+1. Download [`install_skill.py`](https://github.com/LevyBytes/AI-skill-drafting/blob/HEAD/scripts/install_skill.py):
+
+   ```powershell
+   Invoke-WebRequest -UseBasicParsing -Uri "https://raw.githubusercontent.com/LevyBytes/AI-skill-drafting/HEAD/scripts/install_skill.py" -OutFile install_skill.py
+   ```
+
+2. Preview the plan:
+
+   ```powershell
+   python install_skill.py --repository https://github.com/LevyBytes/AI-SKILL-gimp --skills-root "D:\SKILLS" --variable SKILLS
+   ```
+
+3. Install the skill:
+
+   ```powershell
+   python install_skill.py --repository https://github.com/LevyBytes/AI-SKILL-gimp --skills-root "D:\SKILLS" --variable SKILLS --apply
+   ```
+
+4. Link the skill for Google Antigravity:
+
+   ```powershell
+   python install_skill.py --repository https://github.com/LevyBytes/AI-SKILL-gimp --skills-root "D:\SKILLS" --variable SKILLS --into "$HOME\.gemini\config\skills" --apply
+   ```
+
+5. Open a new terminal to load `SKILLS`.
+
+#### Manual Installation
+
+**Requirements:** Git.
+
+1. Save `SKILLS` for the Windows account:
+
+   ```powershell
+   setx SKILLS "D:\SKILLS"
+   ```
+
+2. Set `SKILLS` in the current terminal:
+
+   ```powershell
+   $env:SKILLS = "D:\SKILLS"
+   ```
+
+3. Create the `SKILLS` folder:
+
+   ```powershell
+   New-Item -ItemType Directory -Force -Path $env:SKILLS
+   ```
+
+4. Clone the skill:
+
+   ```powershell
+   git clone https://github.com/LevyBytes/AI-SKILL-gimp "$env:SKILLS\gimp"
+   ```
+
+5. Create the Claude Code skills folder:
+
+   ```powershell
+   New-Item -ItemType Directory -Force -Path "$HOME\.claude\skills"
+   ```
+
+6. Link the skill for Claude Code:
+
+   ```powershell
+   New-Item -ItemType Junction -Path "$HOME\.claude\skills\gimp" -Target "$env:SKILLS\gimp"
+   ```
+
+7. Create the skills folder shared by the other agents:
+
+   ```powershell
+   New-Item -ItemType Directory -Force -Path "$HOME\.agents\skills"
+   ```
+
+8. Link the skill for the other agents:
+
+   ```powershell
+   New-Item -ItemType Junction -Path "$HOME\.agents\skills\gimp" -Target "$env:SKILLS\gimp"
+   ```
+
+9. Create the Google Antigravity skills folder:
+
+   ```powershell
+   New-Item -ItemType Directory -Force -Path "$HOME\.gemini\config\skills"
+   ```
+
+10. Link the skill for Google Antigravity:
+
+    ```powershell
+    New-Item -ItemType Junction -Path "$HOME\.gemini\config\skills\gimp" -Target "$env:SKILLS\gimp"
+    ```
+
+#### Enabling and Disabling the Skill
+
+- Disable the skill in Claude Code:
+
+  ```powershell
+  (Get-Item "$HOME\.claude\skills\gimp").Delete()
+  ```
+
+- Disable the skill in the other agents:
+
+  ```powershell
+  (Get-Item "$HOME\.agents\skills\gimp").Delete()
+  ```
+
+- Disable the skill in Google Antigravity:
+
+  ```powershell
+  (Get-Item "$HOME\.gemini\config\skills\gimp").Delete()
+  ```
+
+- Enable the skill again with the link commands in steps 6, 8 and 10 of Manual Installation.
+
+</details>
+
+<details>
+<summary>Linux directions - expand for commands</summary>
+
+#### Scripted Installation
+
+**Requirements:** Python 3.12 or later, and Git.
+
+1. Download [`install_skill.py`](https://github.com/LevyBytes/AI-skill-drafting/blob/HEAD/scripts/install_skill.py):
+
+   ```sh
+   curl -fsSLO https://raw.githubusercontent.com/LevyBytes/AI-skill-drafting/HEAD/scripts/install_skill.py
+   ```
+
+2. Preview the plan:
+
+   ```sh
+   python3 install_skill.py --repository https://github.com/LevyBytes/AI-SKILL-gimp --skills-root ~/SKILLS --variable SKILLS
+   ```
+
+3. Install the skill:
+
+   ```sh
+   python3 install_skill.py --repository https://github.com/LevyBytes/AI-SKILL-gimp --skills-root ~/SKILLS --variable SKILLS --apply
+   ```
+
+4. Link the skill for Google Antigravity:
+
+   ```sh
+   python3 install_skill.py --repository https://github.com/LevyBytes/AI-SKILL-gimp --skills-root ~/SKILLS --variable SKILLS --into ~/.gemini/config/skills --apply
+   ```
+
+5. Open a new terminal to load `SKILLS`.
+
+#### Manual Installation
+
+**Requirements:** Git.
+
+1. Save `SKILLS` in `~/.bashrc`:
+
+   ```sh
+   echo 'export SKILLS="$HOME/SKILLS"' >> ~/.bashrc
+   ```
+
+2. Set `SKILLS` in the current terminal:
+
+   ```sh
+   export SKILLS="$HOME/SKILLS"
+   ```
+
+3. Create the `SKILLS` folder:
+
+   ```sh
+   mkdir -p "$SKILLS"
+   ```
+
+4. Clone the skill:
+
+   ```sh
+   git clone https://github.com/LevyBytes/AI-SKILL-gimp "$SKILLS/gimp"
+   ```
+
+5. Create the Claude Code skills folder:
+
+   ```sh
+   mkdir -p ~/.claude/skills
+   ```
+
+6. Link the skill for Claude Code:
+
+   ```sh
+   ln -s "$SKILLS/gimp" ~/.claude/skills/gimp
+   ```
+
+7. Create the skills folder shared by the other agents:
+
+   ```sh
+   mkdir -p ~/.agents/skills
+   ```
+
+8. Link the skill for the other agents:
+
+   ```sh
+   ln -s "$SKILLS/gimp" ~/.agents/skills/gimp
+   ```
+
+9. Create the Google Antigravity skills folder:
+
+   ```sh
+   mkdir -p ~/.gemini/config/skills
+   ```
+
+10. Link the skill for Google Antigravity:
+
+    ```sh
+    ln -s "$SKILLS/gimp" ~/.gemini/config/skills/gimp
+    ```
+
+#### Enabling and Disabling the Skill
+
+- Disable the skill in Claude Code:
+
+  ```sh
+  rm ~/.claude/skills/gimp
+  ```
+
+- Disable the skill in the other agents:
+
+  ```sh
+  rm ~/.agents/skills/gimp
+  ```
+
+- Disable the skill in Google Antigravity:
+
+  ```sh
+  rm ~/.gemini/config/skills/gimp
+  ```
+
+- Enable the skill again with the link commands in steps 6, 8 and 10 of Manual Installation.
+
+</details>
+
+## Supported Agents
+
+| Agent | Skills folder |
+| --- | --- |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills` |
+| [Codex](https://developers.openai.com/codex/skills) | `~/.agents/skills` |
+| [Google Antigravity](https://antigravity.google/docs/skills) | `~/.gemini/config/skills` |
+| [GitHub Copilot](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills) | `~/.agents/skills` |
+| [Cursor](https://cursor.com/docs/skills) | `~/.agents/skills` |
+| [Pi](https://pi.dev/docs/latest/skills) | `~/.agents/skills` |
+| [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness/blob/HEAD/packages/skill/skill-filesystem/README.md) | `~/.agents/skills` |
+
+## Skill Conformance
+
+This skill meets the [Agent Skills specification](https://agentskills.io/specification), the open standard originally developed by Anthropic, and exceeds its format requirements.
 
 ## Contributing
 
-Pull requests are accepted from approved contributors only. To propose a fix or a feature, first open an issue that describes the change your pull request would make, such as a PDB procedure name that changed in a GIMP release and the GIMP documentation it should match. The maintainer reviews the issue and your GitHub account, then approves or declines. New maintainers are approved the same way. See [CONTRIBUTING](.github/CONTRIBUTING.md).
+Pull requests are accepted from approved contributors. Open an issue that describes the proposed change; the maintainer reviews the issue and the GitHub account before approval. See [CONTRIBUTING](.github/CONTRIBUTING.md). This is to deal with the unsolicited advertisements and bot spam that now permeate the GitHub community.
 
-## Sources and license
+## Sources and License
 
-Skill reference documentation is interpreted content for use in open source projects. Check against [official documentation sources](https://docs.gimp.org/) when dealing with defects or issues that may come up from interpreting this skill's references.
+The reference pages are interpreted from the [official documentation](https://docs.gimp.org/). Report errors by opening an issue.
 
-Licensed under **Apache-2.0**; see [LICENSE](LICENSE). Part of the [Agent Kaizen](https://github.com/LevyBytes/agent-kaizen) skill library.
+Licensed under **Apache-2.0**; see [LICENSE](LICENSE). This skill is part of my [Agent Kaizen](https://github.com/LevyBytes/agent-kaizen) skill library, which supports my [SAVMI](https://github.com/LevyBytes/agent-kaizen/blob/HEAD/docs/KAIZEN_SYSTEM.md) framework.
